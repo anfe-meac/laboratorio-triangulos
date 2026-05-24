@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Triángulos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #1a365d;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        p.subtitle {
+            color: #4a5568;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .app-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- PANELES DE INFORMACIÓN --- */
+        .info-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+        }
+
+        .data-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 12px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .data-box h3 {
+            margin: 0 0 10px 0;
+            color: #2d3748;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 5px;
+        }
+
+        .angle-list {
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sum-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px dashed #cbd5e0;
+            font-size: 1.4rem;
+            color: #c53030;
+            text-align: center;
+        }
+
+        /* --- CLASIFICACIÓN (ETIQUETAS) --- */
+        .class-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .badge {
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+        }
+
+        .badge-angle { background-color: #3182ce; } /* Azul para ángulos */
+        .badge-side { background-color: #38a169; }  /* Verde para lados */
+
+        /* --- CANVAS --- */
+        .canvas-wrapper {
+            position: relative;
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(#f1f5f9 1px, transparent 1px),
+                linear-gradient(90deg, #f1f5f9 1px, transparent 1px);
+            background-size: 25px 25px;
+            border: 2px solid #cbd5e0;
+            border-radius: 12px;
+            overflow: hidden;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            cursor: grab;
+        }
+        canvas:active { cursor: grabbing; }
+
+        /* --- BOTONES DE ACCIÓN --- */
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #edf2f7;
+            color: #2d3748;
+            border: 2px solid #cbd5e0;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #e2e8f0; }
+        .btn:active { transform: translateY(2px); }
+
+    </style>
+</head>
+<body>
+
+    <h1>Laboratorio de Triángulos</h1>
+    <p class="subtitle">Arrastra los vértices (círculos) para explorar cómo cambian los lados y los ángulos.</p>
+
+    <div class="app-container">
+        
+        <div class="info-panel">
+            <div class="data-box">
+                <h3>Ángulos Internos</h3>
+                <div class="angle-list">
+                    <span style="color: #d53f8c;">∠A (Rosa): <span id="angA">0</span>°</span>
+                    <span style="color: #3182ce;">∠B (Azul): <span id="angB">0</span>°</span>
+                    <span style="color: #d69e2e;">∠C (Oro): <span id="angC">0</span>°</span>
+                </div>
+                <div class="sum-box">
+                    Suma = <span id="angSum">180</span>°
+                </div>
+            </div>
+
+            <div class="class-container">
+                <div class="data-box" style="padding-bottom: 0; border: none; background: transparent;">
+                    <div class="badge badge-angle" id="classAngle">ACUTÁNGULO</div>
+                </div>
+                <div class="data-box" style="padding-top: 0; border: none; background: transparent;">
+                    <div class="badge badge-side" id="classSide">ESCALENO</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="triCanvas" width="750" height="450"></canvas>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="makeEquilateral()">Hacer Equilátero</button>
+            <button class="btn" onclick="makeIsosceles()">Hacer Isósceles</button>
+            <button class="btn" onclick="makeRightAngle()">Hacer Rectángulo</button>
+            <button class="btn" onclick="randomize()">Aleatorio</button>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('triCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Referencias a la UI
+        const elAngA = document.getElementById('angA');
+        const elAngB = document.getElementById('angB');
+        const elAngC = document.getElementById('angC');
+        const elSum = document.getElementById('angSum');
+        const badgeAngle = document.getElementById('classAngle');
+        const badgeSide = document.getElementById('classSide');
+
+        // Estado de los vértices (A, B, C)
+        let pts = [
+            { x: 200, y: 350, color: "#d53f8c", name: "A" }, // Rosa
+            { x: 550, y: 350, color: "#3182ce", name: "B" }, // Azul
+            { x: 300, y: 100, color: "#d69e2e", name: "C" }  // Oro
+        ];
+
+        let draggingPoint = null;
+        const P_RADIUS = 15;
+
+        // --- MATEMÁTICAS ---
+        function distance(p1, p2) {
+            return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        }
+
+        // --- LÓGICA PRINCIPAL ---
+        function updateAndDraw() {
+            // 1. Calcular longitudes de los lados
+            let a = distance(pts[1], pts[2]); // Lado opuesto al vértice A
+            let b = distance(pts[0], pts[2]); // Lado opuesto al vértice B
+            let c = distance(pts[0], pts[1]); // Lado opuesto al vértice C
+
+            // 2. Calcular ángulos usando el Teorema del Coseno
+            // Math.acos devuelve radianes, los pasamos a grados
+            let radA = Math.acos((b*b + c*c - a*a) / (2*b*c));
+            let radB = Math.acos((a*a + c*c - b*b) / (2*a*c));
+            let radC = Math.PI - radA - radB; // Asegurar matemáticamente que suman 180
+
+            let degA = radA * 180 / Math.PI;
+            let degB = radB * 180 / Math.PI;
+            let degC = radC * 180 / Math.PI;
+
+            // 3. Redondeo educativo (para que sumen exactamente 180 sin decimales raros)
+            let roundA = Math.round(degA);
+            let roundB = Math.round(degB);
+            let roundC = 180 - roundA - roundB; // Forzamos a que el tercero complete 180
+
+            // Evitar ángulos negativos en casos extremos de colisión de puntos
+            if (roundC <= 0 || isNaN(roundC)) { roundC = 0; roundA = 0; roundB = 0; }
+
+            // 4. Actualizar Textos
+            elAngA.innerText = roundA;
+            elAngB.innerText = roundB;
+            elAngC.innerText = roundC;
+            elSum.innerText = (roundA + roundB + roundC);
+
+            // 5. CLASIFICACIÓN
+            classifyTriangle(roundA, roundB, roundC);
+
+            // 6. Dibujar en el Canvas
+            drawScene(a, b, c);
+        }
+
+        function classifyTriangle(a, b, c) {
+            // Según sus Ángulos
+            if (a === 90 || b === 90 || c === 90) {
+                badgeAngle.innerText = "TRIÁNGULO RECTÁNGULO";
+                badgeAngle.style.backgroundColor = "#805ad5"; // Morado
+            } else if (a > 90 || b > 90 || c > 90) {
+                badgeAngle.innerText = "TRIÁNGULO OBTUSÁNGULO";
+                badgeAngle.style.backgroundColor = "#dd6b20"; // Naranja
+            } else {
+                badgeAngle.innerText = "TRIÁNGULO ACUTÁNGULO";
+                badgeAngle.style.backgroundColor = "#3182ce"; // Azul
+            }
+
+            // Según sus Lados (Lo basamos en los ángulos redondeados para que la UX sea perfecta)
+            // Ya que si los ángulos son iguales, los lados lo son.
+            if (a === 60 && b === 60 && c === 60) {
+                badgeSide.innerText = "TRIÁNGULO EQUILÁTERO";
+                badgeSide.style.backgroundColor = "#38a169"; // Verde
+            } else if (a === b || b === c || a === c) {
+                badgeSide.innerText = "TRIÁNGULO ISÓSCELES";
+                badgeSide.style.backgroundColor = "#00b5d8"; // Cian
+            } else {
+                badgeSide.innerText = "TRIÁNGULO ESCALENO";
+                badgeSide.style.backgroundColor = "#718096"; // Gris
+            }
+        }
+
+        // --- DIBUJO ---
+        function drawScene(sideA, sideB, sideC) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. DIBUJAR LOS ARCOS (ÁNGULOS INTERNOS)
+            // Truco mágico: dibujamos círculos pero "recortamos" el lienzo a la forma del triángulo
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(pts[1].x, pts[1].y);
+            ctx.lineTo(pts[2].x, pts[2].y);
+            ctx.closePath();
+            ctx.clip(); // <--- Solo se dibuja lo que quede dentro del triángulo
+
+            // Círculo A
+            ctx.beginPath();
+            ctx.arc(pts[0].x, pts[0].y, 45, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(213, 63, 140, 0.4)"; ctx.fill();
+            ctx.strokeStyle = "#d53f8c"; ctx.lineWidth = 4; ctx.stroke();
+
+            // Círculo B
+            ctx.beginPath();
+            ctx.arc(pts[1].x, pts[1].y, 45, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(49, 130, 206, 0.4)"; ctx.fill();
+            ctx.strokeStyle = "#3182ce"; ctx.lineWidth = 4; ctx.stroke();
+
+            // Círculo C
+            ctx.beginPath();
+            ctx.arc(pts[2].x, pts[2].y, 45, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(214, 158, 46, 0.4)"; ctx.fill();
+            ctx.strokeStyle = "#d69e2e"; ctx.lineWidth = 4; ctx.stroke();
+            
+            ctx.restore(); // Quitamos el recorte
+
+            // 2. DIBUJAR EL TRIÁNGULO (LÍNEAS)
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(pts[1].x, pts[1].y);
+            ctx.lineTo(pts[2].x, pts[2].y);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.fill();
+            ctx.strokeStyle = "#2d3748";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // 3. TEXTOS DE LAS LONGITUDES DE LOS LADOS
+            ctx.font = "bold 16px Arial";
+            ctx.fillStyle = "#4a5568";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            // Calculamos el centro de cada línea para poner el texto
+            // Convertimos la distancia a un "cm" ficticio (1 cm = 20 pixeles aprox)
+            let textA = (sideA / 20).toFixed(1) + " cm";
+            let textB = (sideB / 20).toFixed(1) + " cm";
+            let textC = (sideC / 20).toFixed(1) + " cm";
+
+            ctx.fillText(textC, (pts[0].x + pts[1].x)/2, (pts[0].y + pts[1].y)/2 - 15); // Lado c (Abajo)
+            ctx.fillText(textA, (pts[1].x + pts[2].x)/2 + 20, (pts[1].y + pts[2].y)/2); // Lado a (Derecha)
+            ctx.fillText(textB, (pts[0].x + pts[2].x)/2 - 20, (pts[0].y + pts[2].y)/2); // Lado b (Izquierda)
+
+            // 4. DIBUJAR LOS VÉRTICES (PUNTOS ARRASTRABLES)
+            for (let i = 0; i < pts.length; i++) {
+                ctx.beginPath();
+                ctx.arc(pts[i].x, pts[i].y, P_RADIUS, 0, Math.PI * 2);
+                ctx.fillStyle = pts[i].color;
+                ctx.fill();
+                ctx.strokeStyle = "#fff";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Letra del vértice
+                ctx.fillStyle = "#fff";
+                ctx.fillText(pts[i].name, pts[i].x, pts[i].y + 2);
+            }
+        }
+
+        // --- EVENTOS TÁCTILES Y DE RATÓN ---
+        function getPos(evt) {
+            let rect = canvas.getBoundingClientRect();
+            let clientX = evt.clientX || (evt.touches && evt.touches[0].clientX) || (evt.changedTouches && evt.changedTouches[0].clientX);
+            let clientY = evt.clientY || (evt.touches && evt.touches[0].clientY) || (evt.changedTouches && evt.changedTouches[0].clientY);
+            
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleDown(evt) {
+            evt.preventDefault();
+            let pos = getPos(evt);
+            
+            // Comprobar si tocó algún vértice
+            for (let i = 0; i < pts.length; i++) {
+                let dist = distance(pos, pts[i]);
+                if (dist < P_RADIUS * 2) { // Área táctil un poco más grande
+                    draggingPoint = pts[i];
+                    break;
+                }
+            }
+        }
+
+        function handleMove(evt) {
+            if (draggingPoint) {
+                evt.preventDefault();
+                let pos = getPos(evt);
+                
+                // Mantener dentro del canvas
+                pos.x = Math.max(P_RADIUS, Math.min(canvas.width - P_RADIUS, pos.x));
+                pos.y = Math.max(P_RADIUS, Math.min(canvas.height - P_RADIUS, pos.y));
+                
+                draggingPoint.x = pos.x;
+                draggingPoint.y = pos.y;
+                updateAndDraw();
+            }
+        }
+
+        function handleUp(evt) {
+            draggingPoint = null;
+        }
+
+        // Ratón
+        canvas.addEventListener('mousedown', handleDown);
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleUp);
+
+        // Touch
+        canvas.addEventListener('touchstart', handleDown, {passive: false});
+        window.addEventListener('touchmove', handleMove, {passive: false});
+        window.addEventListener('touchend', handleUp);
+
+        // --- BOTONES DE FORMAS PREDEFINIDAS ---
+        function makeEquilateral() {
+            pts[0] = { x: 225, y: 350, color: "#d53f8c", name: "A" };
+            pts[1] = { x: 525, y: 350, color: "#3182ce", name: "B" };
+            // Altura de un triángulo equilátero = lado * sqrt(3)/2. Lado = 300, Altura = 259.8
+            pts[2] = { x: 375, y: 350 - 259.8, color: "#d69e2e", name: "C" };
+            updateAndDraw();
+        }
+
+        function makeIsosceles() {
+            pts[0] = { x: 250, y: 350, color: "#d53f8c", name: "A" };
+            pts[1] = { x: 500, y: 350, color: "#3182ce", name: "B" };
+            pts[2] = { x: 375, y: 100, color: "#d69e2e", name: "C" }; // C justo en medio
+            updateAndDraw();
+        }
+
+        function makeRightAngle() {
+            pts[0] = { x: 200, y: 350, color: "#d53f8c", name: "A" }; // A será el de 90°
+            pts[1] = { x: 550, y: 350, color: "#3182ce", name: "B" };
+            pts[2] = { x: 200, y: 100, color: "#d69e2e", name: "C" }; // C alineado verticalmente con A
+            updateAndDraw();
+        }
+
+        function randomize() {
+            for (let i = 0; i < pts.length; i++) {
+                pts[i].x = Math.floor(Math.random() * (canvas.width - 100)) + 50;
+                pts[i].y = Math.floor(Math.random() * (canvas.height - 100)) + 50;
+            }
+            updateAndDraw();
+        }
+
+        // Inicio
+        updateAndDraw();
+
+    </script>
+</body>
+</html>
